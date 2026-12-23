@@ -29,8 +29,8 @@ async function toGenesis() {
 }
 
 async function ape() {
-  let number = document.querySelector('#genesis-ape-number').value;
-  if (number >= 1 && number <= 20) {
+  let number = Number(document.querySelector('#genesis-ape-number').value);
+  if (Number.isInteger(number) && number >= 1 && number <= 20) {
     window.location.href = `genesis-in-progress.html?buy=${number}`;
   } else {
     document.querySelector('#genesis-ape-number').value = "";
