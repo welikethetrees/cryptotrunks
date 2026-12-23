@@ -57,8 +57,8 @@ async function viewMore() {
 }
 
 async function getTrunk() {
-  let number = document.querySelector('#gallery-trunk-number').value;
-  if (number >= 1501 && number <= 23500) {
+  let number = Number(document.querySelector('#gallery-trunk-number').value);
+  if (Number.isInteger(number) && number >= 1501 && number <= 23500) {
     window.location.href = `individual-trunk-page.html?token=${number}`;
   } else {
     document.querySelector('#gallery-trunk-number').value = "";
