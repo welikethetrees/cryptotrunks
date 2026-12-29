@@ -27,11 +27,38 @@ export async function connectMetaMask() {
   }
 }
 
-export function formattedResult(result) {
+function trunkKind(result) {
   if (result.number <= 1500) {
-    return '<strong class="green">[Genesis]</strong>';
+    return "Genesis";
   } else if (result.number >= 14149 && result.number <= 21000 && result.number != 20750 && result.number != 20999) {
-    return '<strong class="green">[Deforestation]</strong>';
+    return "Deforestation";
+  } else {
+    return "Generative";
+  }
+}
+
+// The same description as formattedResult, written into the element as text.
+export function showResult(element, result) {
+  let kind = trunkKind(result);
+  let label = document.createElement('strong');
+  label.textContent = `[${kind}]`;
+
+  var lines = [];
+  if (kind == "Generative") {
+    let elements = result.elements.map(element => `+ ${element}`);
+    lines = ["", result.tree, "", result.backgrounds.join(", "), "", ...elements, "", ""];
+  } else {
+    label.className = "green";
+  }
+
+  element.replaceChildren(label);
+  lines.forEach(line => element.append(document.createElement('br'), line));
+}
+
+export function formattedResult(result) {
+  let kind = trunkKind(result);
+  if (kind != "Generative") {
+    return `<strong class="green">[${kind}]</strong>`;
   } else {
     var formatted = ""
     result.elements.forEach(element => formatted = formatted.concat(`+ ${element}<br>`));

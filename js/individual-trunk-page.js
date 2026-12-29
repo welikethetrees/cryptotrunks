@@ -1,5 +1,5 @@
 import { address } from './contract.js';
-import { web3, formattedResult } from './common.js';
+import { web3, showResult } from './common.js';
 
 async function fetchTrunk() {
   var queryDict = {};
@@ -7,7 +7,17 @@ async function fetchTrunk() {
     queryDict[item.split("=")[0]] = item.split("=")[1]
   });
 
-  let url = `https://service.cryptotrunks.co/token/${queryDict.token}`
+  var token = queryDict.token;
+  if (token != undefined) {
+    // Whole numbers only. No upper limit: a new trunk's link carries its seed, which can be far above 23500.
+    token = Number(token);
+    if (!Number.isSafeInteger(token) || token < 1) {
+      document.querySelector('#individual-trunk-number').textContent = "TRUNK NOT FOUND";
+      return;
+    }
+  }
+
+  let url = `https://service.cryptotrunks.co/token/${token}`
   let result = await (await fetch(url)).json();
 
   let accounts = await web3.eth.getAccounts();
@@ -19,14 +29,14 @@ async function fetchTrunk() {
     if (number != undefined) {
       title = `TRUNK #${result.number}`;
     } else {
-      number = queryDict.token;
+      number = token;
     }
-    document.querySelector('#individual-trunk-number').innerHTML = title;
-    document.querySelector('#individual-trunk-info').innerHTML = formattedResult(result);
+    document.querySelector('#individual-trunk-number').textContent = title;
+    showResult(document.querySelector('#individual-trunk-info'), result);
     document.querySelector('#individual-trunk-image').src = result.image;
     document.querySelector('#opensea-link').href = `https://opensea.io/accounts/${wallet}/cryptotrunks`;
   } else {
-    document.querySelector('#individual-trunk-number').innerHTML = `TRUNK NOT FOUND`;
+    document.querySelector('#individual-trunk-number').textContent = "TRUNK NOT FOUND";
   }
 }
 

@@ -1,6 +1,5 @@
 import { contract, reforestation } from './common.js';
 
-var grid = "";
 var offset = 1500;
 
 async function updateTokenSupply() {
@@ -29,6 +28,25 @@ async function updateTokenSupply() {
   getMoreTrunks();
 }
 
+function galleryItem(metadata) {
+  let link = document.createElement('a');
+  link.href = `individual-trunk-page?token=${metadata.id}`;
+  link.className = "gallery_item w-inline-block";
+
+  let number = document.createElement('div');
+  number.className = "gallery_item_number";
+  number.textContent = `#${metadata.number}`;
+
+  let image = document.createElement('img');
+  image.loading = "lazy";
+  image.alt = "Image of a pixel art tree on a forested background.";
+  image.className = "gallery_item_image";
+  image.src = metadata.image;
+
+  link.append(number, image);
+  return link;
+}
+
 async function getMoreTrunks() {
   let url = `https://service.cryptotrunks.co/gallery.json?offset=${offset}`
   let result = (await (await fetch(url)).json()).result;
@@ -36,12 +54,7 @@ async function getMoreTrunks() {
   for (let i = 0; i < result.length; i++) {
     let metadata = result[i];
     if (metadata.error == undefined) {
-      grid = grid.concat(`
-        <a href="individual-trunk-page?token=${metadata.id}" class="gallery_item w-inline-block">
-          <div class="gallery_item_number">#${metadata.number}</div>
-          <img src="${metadata.image}" loading="lazy" alt="Image of a pixel art tree on a forested background." class="gallery_item_image">
-        </a>`);
-      document.querySelector('#gallery-grid').innerHTML = grid;
+      document.querySelector('#gallery-grid').append(galleryItem(metadata));
     }
   }
 

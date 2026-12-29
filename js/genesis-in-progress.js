@@ -12,10 +12,10 @@ async function claimGenesisTrunk() {
   var numberToMint = 1;
   let number = queryDict.buy;
   if (number != undefined) {
-    numberToMint = parseInt(number);
+    numberToMint = Number(number);
   }
 
-  if (numberToMint < 1 || numberToMint > 20) {
+  if (!Number.isInteger(numberToMint) || numberToMint < 1 || numberToMint > 20) {
     window.location.href = "genesis.html";
     return;
   }
